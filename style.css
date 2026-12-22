@@ -535,15 +535,10 @@ a:hover {
 /* ===== Logo: oben links fixiert, groß am Seitenanfang, beim Scrollen klein ===== */
 
 :root {
-    --logo-breite: 170px;   /* Größe ganz oben */
-    --logo-klein: 0.53;     /* Faktor nach dem Scrollen (≈ 90px) */
+    --logo-breite: 140px;   /* Größe ganz oben */
+    --logo-klein: 0.75;     /* Faktor nach dem Scrollen (≈ 105px) */
     --logo-top: 18px;
     --logo-left: 24px;
-}
-
-.startseite {
-    --logo-breite: 250px;
-    --logo-klein: 0.36;
 }
 
 .topnav a.logo-link {
@@ -567,13 +562,11 @@ a:hover {
 }
 
 @media (min-width: 1600px) {
-    :root { --logo-breite: 210px; --logo-klein: 0.43; }
-    .startseite { --logo-breite: 300px; --logo-klein: 0.3; }
+    :root { --logo-breite: 160px; --logo-klein: 0.72; }
 }
 
 @media (max-width: 576px) {
     :root { --logo-breite: 120px; --logo-klein: 0.62; --logo-top: 12px; --logo-left: 16px; }
-    .startseite { --logo-breite: 160px; --logo-klein: 0.46; }
     .logo-klein .topnav a.logo-link {
         transform: translate(-4px, -2px) scale(var(--logo-klein));
     }
