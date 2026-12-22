@@ -188,7 +188,8 @@ body {
     width: 100%;
     position: absolute;
     overflow: hidden;
-    z-index: 2;
+    /* über Hero-Band (3) und Sticker (4), unter den Social-Icons (25) */
+    z-index: 24;
 }
 
 /* .main-content {
@@ -214,6 +215,13 @@ body {
     transition: 0.3s;
 }
   
+/* Striche hell, solange sie über dem Hero-Foto liegen (per JS gesetzt) */
+.container.auf-dunkel .bar1,
+.container.auf-dunkel .bar2,
+.container.auf-dunkel .bar3 {
+    background-color: var(--creme);
+}
+
 .bar1.change {
     transform: translate(0, 11px) rotate(-45deg);
     background-color: var(--creme);
@@ -524,11 +532,63 @@ a:hover {
     color: var(--bordeaux);
 }
 
+/* ===== Logo: oben links fixiert, groß am Seitenanfang, beim Scrollen klein ===== */
+
+:root {
+    --logo-breite: 170px;   /* Größe ganz oben */
+    --logo-klein: 0.53;     /* Faktor nach dem Scrollen (≈ 90px) */
+    --logo-top: 18px;
+    --logo-left: 24px;
+}
+
+.startseite {
+    --logo-breite: 250px;
+    --logo-klein: 0.36;
+}
+
+.topnav a.logo-link {
+    position: fixed;
+    top: var(--logo-top);
+    left: var(--logo-left);
+    z-index: 21;
+    display: block;
+    padding: 0 !important; /* überschreibt ältere Link-Abstände, z. B. #Presse .topnav a */
+    line-height: 0;
+    transform-origin: 0 0;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.logo-klein .topnav a.logo-link {
+    transform: translate(-8px, -6px) scale(var(--logo-klein));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .topnav a.logo-link { transition: none; }
+}
+
+@media (min-width: 1600px) {
+    :root { --logo-breite: 210px; --logo-klein: 0.43; }
+    .startseite { --logo-breite: 300px; --logo-klein: 0.3; }
+}
+
+@media (max-width: 576px) {
+    :root { --logo-breite: 120px; --logo-klein: 0.62; --logo-top: 12px; --logo-left: 16px; }
+    .startseite { --logo-breite: 160px; --logo-klein: 0.46; }
+    .logo-klein .topnav a.logo-link {
+        transform: translate(-4px, -2px) scale(var(--logo-klein));
+    }
+}
+
+/* Hell über dem Hero-Foto, dem Footer oder dem geöffneten Menü (per JS gesetzt) */
+.logo-link.auf-dunkel .bsg-logo {
+    background-color: var(--creme);
+}
+
 .bsg-logo {
     display: block;
-    width: 170px;
+    width: var(--logo-breite);
     aspect-ratio: 1000 / 526;
-    margin: 18px 0 0 24px;
+    margin: 0;
     background-color: var(--black);
     /* Logo als Maske, damit es per CSS in jeder CI-Farbe eingefärbt werden kann */
     -webkit-mask: url('assets/bsg-logo-2026.webp') center / contain no-repeat;
@@ -1367,9 +1427,6 @@ label a {
 /* RESPONSIVNESS WIDESCREEN*/
 
 @media (min-width: 1600px) {
-    .bsg-logo {
-        width: 210px;
-    }
     .lampe {
         right: 150px;
     }
@@ -1606,10 +1663,6 @@ label a {
     }
     .pagelinks {
         padding: 16px 0 !important;
-    }
-    .bsg-logo {
-        width: 120px;
-        margin: 12px 0 0 16px;
     }
     /* .main-content {
         padding-top: 60px;
@@ -1980,4 +2033,41 @@ input, textarea, select, button {
         padding: 6px 14px;
         font-size: 1.2rem;
     }
+}
+
+/* ===== Mobile-Korrekturen ===== */
+@media (max-width: 576px) {
+    /* EPK: Abstand, damit das Logo nicht über dem Fernseher liegt */
+    .main-content.epk {
+        padding-top: 96px;
+    }
+
+    /* Konzerte: Scheinwerfer hängen oben im eigenen Freiraum über der
+       Überschrift und leuchten von dort hinter den Text */
+    .konzerttermine-vergangen {
+        margin-top: 40px;
+        padding-top: 120px;
+    }
+    #Presse .konzerttermine-vergangen {
+        margin-top: 20px;
+    }
+    .konzerttermine-vergangen h2 {
+        margin-top: 0;
+    }
+    .scheinwerfer-gelb {
+        top: 0;
+        left: -7vw;
+        width: 240px;
+    }
+    .scheinwerfer-rot {
+        top: -6px;
+        right: -9vw;
+        width: 260px;
+    }
+}
+
+/* Lange Links/Wörter (z. B. URLs in der Datenschutzerklärung) umbrechen,
+   damit auf schmalen Bildschirmen nichts seitlich herausragt */
+#datenschutz, #impressum {
+    overflow-wrap: anywhere;
 }

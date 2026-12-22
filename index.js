@@ -11,22 +11,22 @@ function myFunction() {
 var x = document.getElementById("navbar-collapsed");
 if (x.style.top === "-20vh") {
   x.style.top = "3000px";
-  document.getElementsByClassName("icons")[0].style.fill = "#090C06";
-  document.getElementsByClassName("icons")[1].style.fill = "#090C06";
-  document.getElementsByClassName("icons")[2].style.fill = "#090C06";
+  updateIconFarbe();
+  updateBurgerFarbe();
 } else {
   x.style.top = "-20vh";
-  document.getElementsByClassName("icons")[0].style.fill = "#FAF2BD";
-  document.getElementsByClassName("icons")[1].style.fill = "#FAF2BD";
-  document.getElementsByClassName("icons")[2].style.fill = "#FAF2BD";
+  // Seiten ohne Social-Icons (Impressum, Datenschutz) dürfen hier nicht abbrechen
+  document.querySelectorAll(".icons").forEach(function(icon) {
+    icon.style.fill = "#FAF2BD";
+  });
+  updateBurgerFarbe();
 }
 }
 function linkClicked() {
     var x = document.getElementById("navbar-collapsed");
     x.style.top = "3000px";
-    document.getElementsByClassName("icons")[0].style.fill = "#090C06";
-    document.getElementsByClassName("icons")[1].style.fill = "#090C06";
-    document.getElementsByClassName("icons")[2].style.fill = "#090C06";
+    updateIconFarbe();
+    updateBurgerFarbe();
 }
 function burgerIcon() {
     document.getElementsByClassName("bar1")[0].classList.toggle("change");
@@ -59,6 +59,66 @@ function burgerIcons() {
   
       //   footerCookie.style.display = "none";
       // };
+
+
+// Läuft vor dem GSAP-Teil, damit es auch auf Seiten ohne GSAP
+// (Impressum, Datenschutz) funktioniert.
+// Social-Icons (unten rechts, fixiert) nur dann hell färben, wenn sie
+// wirklich über einer dunklen Fläche liegen (Hero-Foto oder Footer).
+// Ersetzt die frühere GSAP-Logik, die auf dem Handy Creme auf Creme ergab.
+function updateIconFarbe() {
+  var menu = document.getElementById("navbar-collapsed");
+  if (menu && menu.style.top === "-20vh") return; // Menü offen: Farbe bleibt hell
+  var leiste = document.querySelector(".social-icons");
+  var icons = document.querySelectorAll(".icons");
+  if (!leiste || !icons.length) return;
+  var box = leiste.getBoundingClientRect();
+  var mitte = box.top + box.height / 2;
+  var dunkel = [".hero-image img", ".footer"].some(function(selektor) {
+    var el = document.querySelector(selektor);
+    if (!el) return false;
+    var r = el.getBoundingClientRect();
+    return r.top < mitte && r.bottom > mitte;
+  });
+  icons.forEach(function(icon) {
+    icon.style.fill = dunkel ? "#FAF2BD" : "#090C06";
+  });
+}
+
+// Prüft, ob die Mitte eines fixierten Elements über einer dunklen Fläche liegt
+// (Hero-Foto oder Footer).
+function liegtAufDunkel(el) {
+  var b = el.getBoundingClientRect();
+  var mitte = b.top + b.height / 2;
+  return [".hero-image img", ".footer"].some(function(selektor) {
+    var flaeche = document.querySelector(selektor);
+    if (!flaeche) return false;
+    var r = flaeche.getBoundingClientRect();
+    return r.top < mitte && r.bottom > mitte;
+  });
+}
+
+// Burger-Menü-Striche und Logo (beide fixiert): hell über dunklen Flächen,
+// sonst schwarz. Gesteuert über eine CSS-Klasse, damit die Kreuz-Darstellung
+// im geöffneten Menü (.change) nicht überschrieben wird.
+// Zusätzlich: Logo wird klein, sobald gescrollt wurde.
+function updateBurgerFarbe() {
+  var menu = document.getElementById("navbar-collapsed");
+  var menuOffen = !!(menu && menu.style.top === "-20vh");
+  var burger = document.querySelector(".topnav .container");
+  if (burger) burger.classList.toggle("auf-dunkel", liegtAufDunkel(burger));
+  var logo = document.querySelector(".logo-link");
+  if (logo) logo.classList.toggle("auf-dunkel", menuOffen || liegtAufDunkel(logo));
+  document.documentElement.classList.toggle("logo-klein", window.scrollY > 30);
+}
+window.addEventListener("scroll", updateBurgerFarbe, { passive: true });
+window.addEventListener("resize", updateBurgerFarbe);
+window.addEventListener("load", updateBurgerFarbe);
+updateBurgerFarbe();
+window.addEventListener("scroll", updateIconFarbe, { passive: true });
+window.addEventListener("resize", updateIconFarbe);
+window.addEventListener("load", updateIconFarbe);
+updateIconFarbe();
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -127,48 +187,12 @@ gsap.from(".kontakt-child", {
   },);
 }
 
-gsap.to(".icons", {
-  scrollTrigger: {
-    trigger: '.footer',
-    toggleActions: 'play complete reset reset',
-    start: 'top bottom'
-  },
-    duration: 0.1,
-    fill: '#FAF2BD'
-  },);
 
 var isHomepage = location.pathname === '/' || location.pathname.endsWith('/index.html');
 
 if (isHomepage && document.querySelector(".hero")) {
-gsap.to(".icons", {
-  scrollTrigger: {
-    trigger: '.hero',
-    toggleActions: 'play reverse play reverse',
-    start: 'top bottom'
-  },
-    duration: 0.1,
-    fill: '#FAF2BD'
-  },);
 
-gsap.to(".bsg-logo", {
-  scrollTrigger: {
-    trigger: '.hero',
-    toggleActions: 'play reverse play reverse',
-    start: 'top bottom'
-  },
-    duration: 0.1,
-    backgroundColor: '#FAF2BD'
-  },);
 
-gsap.to(".bar1, .bar2, .bar3", {
-  scrollTrigger: {
-    trigger: '.hero',
-    toggleActions: 'play reverse play reverse',
-    start: 'top bottom'
-  },
-    duration: 0.1,
-    backgroundColor: '#FAF2BD'
-  },);
 }
 
 tl = gsap.timeline({
